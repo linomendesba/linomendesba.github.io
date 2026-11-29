@@ -83,6 +83,20 @@ const MERCADO_THRESHOLD = {
 function getThreshold(mercado) { return MERCADO_THRESHOLD[mercado] ?? 50; }
 
 
+// Fundo da média de gols: escala em índigo (intensidade relativa ao menor/maior valor do grupo),
+// cor diferente das faixas verde/amarelo/vermelho da porcentagem pra não confundir.
+function aplicarFundoMediaGols(itens) {
+  const validos = itens.filter(i => i.n > 0);
+  if (!validos.length) return;
+  const vals = validos.map(i => i.m);
+  const mn = Math.min(...vals), mx = Math.max(...vals);
+  validos.forEach(i => {
+    const t = mx > mn ? (i.m - mn) / (mx - mn) : 0.5;
+    const a = 0.07 + t * 0.25;
+    i.el.style.setProperty("background-color", `rgba(99,102,241,${a.toFixed(3)})`, "important");
+  });
+}
+
 function getClassePct(pct) {
   if (pct >= 50) return "pct-verde";
   if (pct >= 30) return "pct-amarelo";
@@ -4068,13 +4082,16 @@ function criarTabela(dados, oddsData, proximosJogos) {
   todasLinhasFooter.forEach(row=>{Array.from(row.cells).slice(1,-2).forEach((c,i)=>{if(c.querySelector(".placar")&&!c.querySelector(".placar-futuro"))totMercadoCol[i]++;});});
 
 
+  const fundoGolsTopo=[];
   totalGolsPorColuna.forEach((t,i)=>{
     const tot=totMercadoCol[i];
     const media=tot>0?(t/tot).toFixed(1):"0.0";
     const cell=document.createElement("td"); cell.className="col-combo-top";
     cell.innerHTML=`<span class="valor-principal">${t}</span><span class="valor-sub">${media}</span>`;
     trGolsColuna.appendChild(cell);
+    fundoGolsTopo.push({el:cell,m:parseFloat(media),n:tot});
   });
+  aplicarFundoMediaGols(fundoGolsTopo);
 
   totMercadoCol.forEach((tot,i)=>{
     const acertosCol=totalAcertosPorColuna[i];
@@ -4087,6 +4104,7 @@ function criarTabela(dados, oddsData, proximosJogos) {
   trDadosColuna.appendChild(document.createElement("td")); trDadosColuna.appendChild(document.createElement("td"));
 
   const todasLinhas=todasLinhasFooter;
+  const fundoGolsLateral=[];
   todasLinhas.forEach(row=>{
     const total=Array.from(row.cells).slice(1,-2).filter(c=>c.querySelector(".placar")&&!c.querySelector(".placar-futuro")).length;
     const tdGolsRow=row.children[row.children.length-2];
@@ -4094,6 +4112,7 @@ function criarTabela(dados, oddsData, proximosJogos) {
     const media = total>0 ? (totalGolsRow/total).toFixed(1) : "0.0";
     tdGolsRow.className="col-combo";
     tdGolsRow.innerHTML=`<span class="valor-principal">${totalGolsRow}</span><span class="valor-sub">${media}</span>`;
+    fundoGolsLateral.push({el:tdGolsRow,m:parseFloat(media),n:total});
 
     const tdDadosRow=row.children[row.children.length-1];
     const acertos=parseInt(tdDadosRow.textContent)||0;
@@ -4101,6 +4120,7 @@ function criarTabela(dados, oddsData, proximosJogos) {
     tdDadosRow.className=`col-combo ${getClassePct(pct)}`;
     tdDadosRow.innerHTML=`<span class="valor-principal">${pct}%</span><span class="valor-sub">${acertos}</span>`;
   });
+  aplicarFundoMediaGols(fundoGolsLateral);
 
   criarOuObterPainel(); aplicarHighlights(); updateSelectedRows(); aplicarColunaHighlights(); atualizarColunaStats(); aplicarOraculoTabela();
   garantirPainelCores(); sincronizarPainelCores();
