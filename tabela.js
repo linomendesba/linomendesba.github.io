@@ -1505,17 +1505,16 @@ function garantirCheckboxQuadrantes() {
     .qd-cell-3 { background-color: rgba(255,255,255,0.05) !important; }
     td[data-resultado="acerto"] { background-color: var(--cor-green, #018b06) !important; }
     td[data-resultado="erro"]   { background-color: var(--cor-red,   #be0e02) !important; }
-    /* Células de resultado: cantos arredondados (igual aos próximos) + degradê sutil de baixo (escuro) pra cima (claro).
-       O degradê fica em background-image, por cima do background-color, então funciona com qualquer cor escolhida pelo usuário. */
+    /* Células de resultado: cantos arredondados + cor chapada (sem degradê). */
     td[data-resultado="acerto"],
     td[data-resultado="erro"] {
       border-radius: 8px;
-      background-image: linear-gradient(to top, rgba(0,0,0,0.30) 0%, rgba(0,0,0,0.12) 38%, rgba(0,0,0,0) 75%, rgba(255,255,255,0.07) 100%) !important;
+      background-image: none !important;
     }
-    /* Hover: clareia levemente a célula (camada branca translúcida por cima do degradê, sem mexer em filter/box-shadow) */
+    /* Hover: clareia levemente a célula (camada branca translúcida chapada) */
     td[data-resultado="acerto"]:hover,
     td[data-resultado="erro"]:hover {
-      background-image: linear-gradient(rgba(255,255,255,0.14), rgba(255,255,255,0.14)), linear-gradient(to top, rgba(0,0,0,0.30) 0%, rgba(0,0,0,0.12) 38%, rgba(0,0,0,0) 75%, rgba(255,255,255,0.07) 100%) !important;
+      background-image: linear-gradient(rgba(255,255,255,0.14), rgba(255,255,255,0.14)) !important;
     }
 
     #tabelaResultados.tem-coluna-selecionada td:not(.coluna-selecionada)             { filter: brightness(0.45); }
@@ -3864,8 +3863,8 @@ function criarTabela(dados, oddsData, proximosJogos) {
     const placarTexto=document.createElement("div"); placarTexto.className="placar-texto";
     let html="";
     if(mostrarTimes) html+=`<span class="time-casa" style="cursor:pointer" data-full-time="${dado.time_a}">${abbreviateTeamName(dado.time_a)}</span>`;
-    html+=`<span class="ft-span">${primary}</span>`;
-    if(mostrarHT) html+=`<span class="ht-span">${secondary}</span>`;
+    html+=`<span class="ft-span">${String(primary ?? "").replace(/\s*x\s*/i,"-")}</span>`;
+    if(mostrarHT) html+=`<span class="ht-span">${String(secondary ?? "").replace(/\s*x\s*/i,"-")}</span>`;
     if(mostrarTimes) html+=`<span class="time-fora" style="cursor:pointer" data-full-time="${dado.time_b}">${abbreviateTeamName(dado.time_b)}</span>`;
     placarTexto.innerHTML=html;
     placar.appendChild(placarTexto);
