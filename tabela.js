@@ -4100,8 +4100,31 @@ function criarTabela(dados, oddsData, proximosJogos) {
     cell.innerHTML=`<span class="valor-principal">${pct}%</span><span class="valor-sub">${acertosCol}</span>`;
     trDadosColuna.appendChild(cell);
   });
-  trGolsColuna.appendChild(document.createElement("td")); trGolsColuna.appendChild(document.createElement("td"));
-  trDadosColuna.appendChild(document.createElement("td")); trDadosColuna.appendChild(document.createElement("td"));
+  // Canto superior direito: resumo geral, na mesma janela do G/R (últimos horas × jogos por hora)
+  // "dados" já está ordenado do mais recente para o mais antigo
+  const jogosResumo = dados.slice(0, horasSel * minutosFixos.length);
+  let acertosGeral = 0, golsGeral = 0;
+  jogosResumo.forEach(jogo => {
+    const [gA, gB] = String(jogo.ft ?? "").split(" x ").map(n => parseInt(n) || 0);
+    const [iA, iB] = jogo.ht && jogo.ht.includes("x") ? jogo.ht.split(" x ").map(n => parseInt(n) || 0) : [null, null];
+    golsGeral += gA + (gB || 0);
+    if (verificarAcerto(selRes, gA, gB || 0, iA, iB)) acertosGeral++;
+  });
+  const jogosGeral = jogosResumo.length;
+  const pctResumo = jogosGeral > 0 ? ((acertosGeral / jogosGeral) * 100).toFixed(1) : "0.0";
+  const mediaResumo = jogosGeral > 0 ? (golsGeral / jogosGeral).toFixed(1) : "0.0";
+
+  const cellGolsGeral = document.createElement("td");
+  cellGolsGeral.className = "col-combo-top"; cellGolsGeral.colSpan = 2;
+  cellGolsGeral.title = `Últimos ${jogosGeral} jogos: ${golsGeral} gols (média ${mediaResumo})`;
+  cellGolsGeral.innerHTML = `<span class="valor-principal">${golsGeral}</span><span class="valor-sub">${mediaResumo}</span>`;
+  trGolsColuna.appendChild(cellGolsGeral);
+
+  const cellPctGeral = document.createElement("td");
+  cellPctGeral.className = `col-combo-top ${getClassePct(Number(pctResumo))}`; cellPctGeral.colSpan = 2;
+  cellPctGeral.title = `Últimos ${jogosGeral} jogos: ${acertosGeral} greens`;
+  cellPctGeral.innerHTML = `<span class="valor-principal">${pctResumo}%</span><span class="valor-sub">${acertosGeral}</span>`;
+  trDadosColuna.appendChild(cellPctGeral);
 
   const todasLinhas=todasLinhasFooter;
   const fundoGolsLateral=[];
