@@ -4100,8 +4100,25 @@ function criarTabela(dados, oddsData, proximosJogos) {
     cell.innerHTML=`<span class="valor-principal">${pct}%</span><span class="valor-sub">${acertosCol}</span>`;
     trDadosColuna.appendChild(cell);
   });
-  trGolsColuna.appendChild(document.createElement("td")); trGolsColuna.appendChild(document.createElement("td"));
-  trDadosColuna.appendChild(document.createElement("td")); trDadosColuna.appendChild(document.createElement("td"));
+  // Canto superior direito: resumo geral do período aberto, no mercado selecionado
+  const somar = arr => arr.reduce((a, b) => a + b, 0);
+  const jogosGeral = somar(totMercadoCol);
+  const acertosGeral = somar(totalAcertosPorColuna);
+  const golsGeral = somar(totalGolsPorColuna);
+  const pctResumo = jogosGeral > 0 ? Math.floor((acertosGeral / jogosGeral) * 100) : 0;
+  const mediaResumo = jogosGeral > 0 ? (golsGeral / jogosGeral).toFixed(1) : "0.0";
+
+  const cellGolsGeral = document.createElement("td");
+  cellGolsGeral.className = "col-combo-top"; cellGolsGeral.colSpan = 2;
+  cellGolsGeral.title = `Total geral: ${golsGeral} gols em ${jogosGeral} jogos (média ${mediaResumo})`;
+  cellGolsGeral.innerHTML = `<span class="valor-principal">${golsGeral}</span><span class="valor-sub">${mediaResumo}</span>`;
+  trGolsColuna.appendChild(cellGolsGeral);
+
+  const cellPctGeral = document.createElement("td");
+  cellPctGeral.className = `col-combo-top ${getClassePct(pctResumo)}`; cellPctGeral.colSpan = 2;
+  cellPctGeral.title = `% geral: ${acertosGeral} greens em ${jogosGeral} jogos`;
+  cellPctGeral.innerHTML = `<span class="valor-principal">${pctResumo}%</span><span class="valor-sub">${acertosGeral}</span>`;
+  trDadosColuna.appendChild(cellPctGeral);
 
   const todasLinhas=todasLinhasFooter;
   const fundoGolsLateral=[];
