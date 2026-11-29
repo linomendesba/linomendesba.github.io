@@ -1747,6 +1747,14 @@ function garantirCheckboxQuadrantes() {
     #linhaDadosColuna th { border-bottom:1px solid rgba(255,255,255,0.10) !important; }
     #linhaGolsColuna td.col-combo-top,
     #linhaGolsColuna th { padding-top:3px !important; }
+    /* Fundo sutil na linha de % do topo: verde >=50 / amarelo 30-49 / vermelho <30 (colunas fortes e fracas à primeira vista) */
+    #linhaDadosColuna td.pct-verde    { background-color:rgba(34,197,94,0.16) !important; }
+    #linhaDadosColuna td.pct-amarelo  { background-color:rgba(245,197,24,0.14) !important; }
+    #linhaDadosColuna td.pct-vermelho { background-color:rgba(239,68,68,0.16) !important; }
+    /* Divisória mais forte a cada 5 colunas (colunas 6, 11, 16...) pra localizar a coluna sem contar */
+    #tabelaResultados tbody td:nth-child(5n+7):not(.quadrant-border),
+    #tabelaResultados thead tr:not(#trQuadrantes) > :nth-child(5n+7):not(.quadrant-border),
+    #tabelaResultados tfoot tr > :nth-child(5n+7):not(.quadrant-border) { border-left:2px solid rgba(255,255,255,0.30) !important; }
     /* Faixas de cor do % — cor no TEXTO, sem preencher o fundo da célula: 0–29 vermelho / 30–49 amarelo / 50–100 verde */
     .pct-vermelho .valor-principal { color:#ff5c5c; }
     .pct-amarelo  .valor-principal { color:#f5c518; }
@@ -1754,20 +1762,19 @@ function garantirCheckboxQuadrantes() {
     .pct-vermelho .valor-sub { color:#ff5c5c; opacity:0.75; }
     .pct-amarelo  .valor-sub { color:#f5c518; opacity:0.75; }
     .pct-verde    .valor-sub { color:#4ade80; opacity:0.75; }
-    /* Células com jogos ainda não realizados (próximos): accent vivo do tema */
+    /* Células com jogos ainda não realizados (próximos): discretas, fundo chapado sem borda, pra não competir com os resultados */
     .cel-proximo-jogo {
-      background-color:#1a1b1f !important;
-      background-image:linear-gradient(135deg, rgba(21,127,147,0.16), rgba(21,127,147,0.06)) !important;
-      box-shadow:inset 0 0 0 1px rgba(21,127,147,0.5);
+      background-color:#17181c !important;
+      background-image:none !important;
+      box-shadow:none;
       border-radius:0;
-      transition:background-image 0.15s, box-shadow 0.15s;
+      transition:background-color 0.15s;
     }
     .cel-proximo-jogo:hover {
-      background-image:linear-gradient(135deg, rgba(21,127,147,0.3), rgba(21,127,147,0.14)) !important;
-      box-shadow:inset 0 0 0 1px rgba(21,127,147,0.85);
+      background-color:#1f2127 !important;
     }
     /* Odds dos mercados extras (+mercado) nos próximos: ciano em vez de branco */
-    .cel-proximo-jogo .odd-extra-badge { color:#5cc3d6 !important; font-weight:700; opacity:0.85; }
+    .cel-proximo-jogo .odd-extra-badge { color:#7fb4be !important; font-weight:700; opacity:0.8; }
 
     /* Tooltip no mesmo estilo dos próximos jogos (fundo escuro + degradê ciano, borda ciano, textos ciano) */
     .tooltip {
@@ -1804,9 +1811,9 @@ function garantirCheckboxQuadrantes() {
     .cel-proximo-jogo .placar-futuro,
     .cel-proximo-jogo .placar-futuro .time-casa,
     .cel-proximo-jogo .placar-futuro .time-fora,
-    .cel-proximo-jogo .placar-futuro .placar-futuro-odd:not(.odd-selecionada) { color:#5cc3d6 !important; }
+    .cel-proximo-jogo .placar-futuro .placar-futuro-odd:not(.odd-selecionada) { color:#7fb4be !important; }
     .cel-proximo-jogo .placar-futuro .time-casa,
-    .cel-proximo-jogo .placar-futuro .time-fora { font-weight:800; }
+    .cel-proximo-jogo .placar-futuro .time-fora { font-weight:700; }
     .cel-proximo-jogo .placar-futuro .placar-futuro-odd:not(.odd-selecionada) { opacity:0.9; font-weight:800; }
     .cel-proximo-jogo .placar .time-casa:hover,
     .cel-proximo-jogo .placar .time-fora:hover { color:#fff !important; text-decoration:underline; }
