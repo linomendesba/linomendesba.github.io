@@ -1741,12 +1741,12 @@ function garantirCheckboxQuadrantes() {
     .col-combo-top { padding:3px 2px !important; text-align:center !important; white-space:nowrap !important; height:18px !important; box-sizing:border-box !important; }
     .col-combo-top .valor-principal { display:inline-block !important; font-size:0.85em !important; font-weight:700 !important; white-space:nowrap !important; vertical-align:middle !important; }
     .col-combo-top .valor-sub       { display:inline-block !important; font-size:0.78em !important; opacity:0.85 !important; margin-left:3px !important; color:#93c5fd; white-space:nowrap !important; vertical-align:middle !important; }
-    /* Separação visual clara entre a linha de Gols (de cima) e a linha de Dados (de baixo) */
-    #linhaGolsColuna { background:rgba(255,255,255,0.02) !important; }
-    #linhaGolsColuna td.col-combo-top,
-    #linhaGolsColuna th { border-bottom:1px solid rgba(255,255,255,0.10) !important; }
+    /* Separação visual clara entre a linha de Dados/% (de cima) e a linha de Gols (de baixo) */
+    #linhaDadosColuna { background:rgba(255,255,255,0.02) !important; }
     #linhaDadosColuna td.col-combo-top,
-    #linhaDadosColuna th { padding-top:3px !important; }
+    #linhaDadosColuna th { border-bottom:1px solid rgba(255,255,255,0.10) !important; }
+    #linhaGolsColuna td.col-combo-top,
+    #linhaGolsColuna th { padding-top:3px !important; }
     /* Faixas de cor do % — cor no TEXTO, sem preencher o fundo da célula: 0–29 vermelho / 30–49 amarelo / 50–100 verde */
     .pct-vermelho .valor-principal { color:#ff5c5c; }
     .pct-amarelo  .valor-principal { color:#f5c518; }
@@ -3741,7 +3741,7 @@ function criarTabela(dados, oddsData, proximosJogos) {
   const trDadosColuna = document.createElement("tr"); trDadosColuna.id="linhaDadosColuna";
   trDadosColuna.appendChild(createIconTh("chart","Dados por coluna (% acerto / quantidade)"));
 
-  thead.append(trGolsColuna, trDadosColuna);
+  thead.append(trDadosColuna, trGolsColuna);
 
   const trMinutos = document.createElement("tr");
 
