@@ -1505,10 +1505,10 @@ function garantirCheckboxQuadrantes() {
     .qd-cell-3 { background-color: rgba(255,255,255,0.05) !important; }
     td[data-resultado="acerto"] { background-color: var(--cor-green, #018b06) !important; }
     td[data-resultado="erro"]   { background-color: var(--cor-red,   #be0e02) !important; }
-    /* Células de resultado: cantos arredondados + cor chapada (sem degradê). */
+    /* Células de resultado: cantos retos + cor chapada (sem degradê). */
     td[data-resultado="acerto"],
     td[data-resultado="erro"] {
-      border-radius: 8px;
+      border-radius: 0;
       background-image: none !important;
     }
     /* Hover: clareia levemente a célula (camada branca translúcida chapada) */
@@ -1759,7 +1759,7 @@ function garantirCheckboxQuadrantes() {
       background-color:#1a1b1f !important;
       background-image:linear-gradient(135deg, rgba(21,127,147,0.16), rgba(21,127,147,0.06)) !important;
       box-shadow:inset 0 0 0 1px rgba(21,127,147,0.5);
-      border-radius:8px;
+      border-radius:0;
       transition:background-image 0.15s, box-shadow 0.15s;
     }
     .cel-proximo-jogo:hover {
@@ -2077,6 +2077,16 @@ function aplicarCoresCelulas() {
 }
 
 
+function aplicarEstadoTooltip() {
+  if (!document.getElementById("tooltip-toggle-style")) {
+    const st = document.createElement("style");
+    st.id = "tooltip-toggle-style";
+    st.textContent = "body.tooltip-desativado .tooltip { display:none !important; visibility:hidden !important; }";
+    document.head.appendChild(st);
+  }
+  document.body.classList.toggle("tooltip-desativado", localStorage.getItem("tooltipOculto") === "1");
+}
+
 function garantirPainelCores() {
   if (document.getElementById("painel-cores")) {
     garantirCheckboxQuadrantes();
@@ -2118,6 +2128,14 @@ function garantirPainelCores() {
       Buscador
     </label>
     <button type="button" id="btn-buscador-config" class="btn-buscador-config" style="display:none;" title="Configurar Buscador">⚙</button>
+    <label class="alerta-toggle-label" id="lbl-proximos-jogos">
+      <input type="checkbox" id="cb-proximos-jogos" checked>
+      Próximos jogos
+    </label>
+    <label class="alerta-toggle-label" id="lbl-tooltip-tabela">
+      <input type="checkbox" id="cb-tooltip-tabela" checked>
+      Tooltip
+    </label>
   `;
   el.querySelector("#input-cor-green").addEventListener("input", e => { Estado.corGreen = e.target.value; Estado.salvar(); });
   el.querySelector("#input-cor-red").addEventListener("input", e => { Estado.corRed = e.target.value; Estado.salvar(); });
@@ -2201,6 +2219,35 @@ function garantirPainelCores() {
 
   if (btnCfg) {
     btnCfg.addEventListener("click", abrirModalBuscadorConfig);
+  }
+
+  // Próximos jogos: ligado por padrão (só some quando o usuário desmarca)
+  const pjCb  = el.querySelector("#cb-proximos-jogos");
+  const pjLbl = el.querySelector("#lbl-proximos-jogos");
+  if (pjCb) {
+    const pjOn = localStorage.getItem("proximosJogosOculto") !== "1";
+    pjCb.checked = pjOn;
+    pjLbl?.classList.toggle("alerta-ativo", pjOn);
+    pjCb.addEventListener("change", function() {
+      localStorage.setItem("proximosJogosOculto", this.checked ? "0" : "1");
+      pjLbl?.classList.toggle("alerta-ativo", this.checked);
+      renderizarRapido();
+    });
+  }
+
+  // Tooltip: ligado por padrão; desligar só esconde via CSS (sem re-render)
+  const ttCb  = el.querySelector("#cb-tooltip-tabela");
+  const ttLbl = el.querySelector("#lbl-tooltip-tabela");
+  if (ttCb) {
+    const ttOn = localStorage.getItem("tooltipOculto") !== "1";
+    ttCb.checked = ttOn;
+    ttLbl?.classList.toggle("alerta-ativo", ttOn);
+    aplicarEstadoTooltip();
+    ttCb.addEventListener("change", function() {
+      localStorage.setItem("tooltipOculto", this.checked ? "0" : "1");
+      ttLbl?.classList.toggle("alerta-ativo", this.checked);
+      aplicarEstadoTooltip();
+    });
   }
 
   el.querySelector("#btn-reset-cores").addEventListener("click", () => {
@@ -3670,6 +3717,7 @@ function hfRender(dados) {
 
 
 function criarTabela(dados, oddsData, proximosJogos) {
+  if (localStorage.getItem("proximosJogosOculto") === "1") proximosJogos = [];
   criarOuObterPainel();
 
   qdOddsCache = oddsData; 
@@ -3886,7 +3934,7 @@ function criarTabela(dados, oddsData, proximosJogos) {
 
     const oddTip=getOddValue(oddsMatch,selRes);
     const tooltip=document.createElement("span"); tooltip.className="tooltip";
-    tooltip.innerHTML=`<span class="times">${dado.time_a} vs ${dado.time_b}</span><span class="placares">${placarFT} <span class="placarHT">(${placarHT})</span></span>${oddTip&&oddTip!=="N/A"?`<span class="odd-tooltip">@${oddTip}</span>`:""}${tooltipMercadosExtrasHTML(oddsMatch)}`;
+    tooltip.innerHTML=`<span class="times">${dado.time_a} vs ${dado.time_b}</span><span class="placares">${String(placarFT ?? "").replace(/\s*x\s*/i,"-")} <span class="placarHT">(${String(placarHT ?? "").replace(/\s*x\s*/i,"-")})</span></span>${oddTip&&oddTip!=="N/A"?`<span class="odd-tooltip">@${oddTip}</span>`:""}${tooltipMercadosExtrasHTML(oddsMatch)}`;
     placar.appendChild(tooltip);
     cel.appendChild(placar);
     processedMatches.add(mk);
@@ -4132,7 +4180,7 @@ var _ultimaAssinaturaRender = null;
 let _ultimoRenderEm = 0;
 const RENDER_FORCA_A_CADA_MS = 60000; 
 
-const _CHAVES_RENDER_RE = /^(zonaGreenAtivo|oraculoAtivo|buscadorAtivo|alertaStreakAtivo|statsLateraisOcultas|rankingTop5Ativo|quadrantesAtivos|horaFixaAtiva|corGreen|corRed|corDestaqueExtra|buscadorAmostraMinima|placarSelecionados)$|^(placarFTSelecionados|placarHTSelecionados|timesSelecionados|oddsSelecionadas|mercadosExtras|selectedChaves|colunasSelecionadas|seletorHoras|buscadorSinal|buscadorConfig|hf_gales|hf_dias|hf_alerta|rk_config)/;
+const _CHAVES_RENDER_RE = /^(proximosJogosOculto|tooltipOculto|zonaGreenAtivo|oraculoAtivo|buscadorAtivo|alertaStreakAtivo|statsLateraisOcultas|rankingTop5Ativo|quadrantesAtivos|horaFixaAtiva|corGreen|corRed|corDestaqueExtra|buscadorAmostraMinima|placarSelecionados)$|^(placarFTSelecionados|placarHTSelecionados|timesSelecionados|oddsSelecionadas|mercadosExtras|selectedChaves|colunasSelecionadas|seletorHoras|buscadorSinal|buscadorConfig|hf_gales|hf_dias|hf_alerta|rk_config)/;
 
 function _fnvNum(str) {
   let h = 2166136261;
