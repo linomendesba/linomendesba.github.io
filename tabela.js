@@ -3760,7 +3760,7 @@ function criarTabela(dados, oddsData, proximosJogos) {
   const tamanhoBlocoHeader = _tamanhoBlocoQD();
   minutosFixos.forEach((m, i) => {
     const th = document.createElement("th"); th.className="minute-header";
-    th.innerHTML = `${m}<span class="jogo-num">&nbsp;·${String(i+1).padStart(2,"0")}</span>`;
+    th.innerHTML = `${m}`;
     const qIdx = Math.floor(i/tamanhoBlocoHeader) % 4;
     th.classList.add(`qd-${qIdx}`);
     if (qdCheckboxAtivo() && i>0 && i%tamanhoBlocoHeader===0) th.classList.add("quadrant-border");
@@ -4117,7 +4117,7 @@ function criarTabela(dados, oddsData, proximosJogos) {
   const tamanhoBlocoFooter=_tamanhoBlocoQD();
   minutosFixos.forEach((m,i)=>{
     const th=document.createElement("th"); th.className="minute-header";
-    th.innerHTML = `${m}<span class="jogo-num">&nbsp;·${String(i+1).padStart(2,"0")}</span>`;
+    th.innerHTML = `${m}`;
     const qIdx=Math.floor(i/tamanhoBlocoFooter) % 4; th.classList.add(`qd-${qIdx}`);
     if(qdCheckboxAtivo()&&i>0&&i%tamanhoBlocoFooter===0) th.classList.add("quadrant-border");
     if(Estado.colunasSelecionadas.includes(m)) th.classList.add("coluna-selecionada");
