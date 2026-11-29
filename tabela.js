@@ -434,7 +434,7 @@ function renderizarBadgesMercadosExtras(placarEl, oddsObj) {
     b.className = "odd-extra-badge";
     b.style.cssText = `font-size:9px;line-height:1;margin-top:1px;padding:1px 2px;border-radius:3px;
       background:none;color:#ffffff;white-space:nowrap;`;
-    b.textContent = `${LABEL_CURTO_MERCADO[item.mercado] || item.mercado} @${val}`;
+    b.textContent = `${LABEL_CURTO_MERCADO[item.mercado] || item.mercado} ${val}`;
     placarEl.appendChild(b);
   });
  } catch (e) { console.error("Erro badges mercados extras:", e); }
@@ -483,7 +483,7 @@ function tooltipMercadosExtrasHTML(oddsObj) {
     const val = getOddValue(oddsObj, item.mercado);
     if (!val || val === "N/A") return "";
     const label = LABEL_CURTO_MERCADO[item.mercado] || item.mercado;
-    return `<span class="odd-tooltip odd-tooltip-extra">${label} @${val}</span>`;
+    return `<span class="odd-tooltip odd-tooltip-extra">${label} ${val}</span>`;
   }).join("");
 }
 
@@ -773,7 +773,7 @@ function removerPainelBuscador() {
 
 function buscadorChip(v, tipo) {
   if (tipo === "mercado") return `<span class="buscador-chip ${v ? "buscador-chip-v" : "buscador-chip-x"}">${v ? "V" : "X"}</span>`;
-  const texto = tipo === "odd" ? `@${v}` : v;
+  const texto = tipo === "odd" ? `${v}` : v;
   return `<span class="buscador-chip buscador-chip-placar">${texto}</span>`;
 }
 
@@ -3941,7 +3941,7 @@ function criarTabela(dados, oddsData, proximosJogos) {
     const oddsMatch=findOddsNoIndex(oddsIndex,dado);
     if(mostrarOdds){
       const ov=getOddValue(oddsMatch,selRes);
-      const oel=document.createElement("div"); oel.className="odds"; oel.textContent=`@${ov}`;
+      const oel=document.createElement("div"); oel.className="odds"; oel.textContent=`${ov}`;
       oel.addEventListener("click",handleOddClick); placar.appendChild(oel);
     }
     renderizarBadgesMercadosExtras(placar, oddsMatch);
@@ -3955,7 +3955,7 @@ function criarTabela(dados, oddsData, proximosJogos) {
 
     const oddTip=getOddValue(oddsMatch,selRes);
     const tooltip=document.createElement("span"); tooltip.className="tooltip";
-    tooltip.innerHTML=`<span class="times">${dado.time_a} vs ${dado.time_b}</span><span class="placares">${String(placarFT ?? "").replace(/\s*x\s*/i,"-")} <span class="placarHT">(${String(placarHT ?? "").replace(/\s*x\s*/i,"-")})</span></span>${oddTip&&oddTip!=="N/A"?`<span class="odd-tooltip">@${oddTip}</span>`:""}${tooltipMercadosExtrasHTML(oddsMatch)}`;
+    tooltip.innerHTML=`<span class="times">${dado.time_a} vs ${dado.time_b}</span><span class="placares">${String(placarFT ?? "").replace(/\s*x\s*/i,"-")} <span class="placarHT">(${String(placarHT ?? "").replace(/\s*x\s*/i,"-")})</span></span>${oddTip&&oddTip!=="N/A"?`<span class="odd-tooltip">${oddTip}</span>`:""}${tooltipMercadosExtrasHTML(oddsMatch)}`;
     placar.appendChild(tooltip);
     cel.appendChild(placar);
     processedMatches.add(mk);
@@ -4042,7 +4042,7 @@ function criarTabela(dados, oddsData, proximosJogos) {
     const oddVal=getOddValue(oddsP,selRes);
 
     if(mostrarOdds && oddVal && oddVal!=="N/A") {
-      const oddDiv=Object.assign(document.createElement("div"),{className:"placar-futuro-odd",textContent:`@${oddVal}`});
+      const oddDiv=Object.assign(document.createElement("div"),{className:"placar-futuro-odd",textContent:`${oddVal}`});
       oddDiv.addEventListener("click", handleOddClickFuturo);
       if(Estado.oddsSelecionadas.includes(oddVal)) {
         const cor=Estado.getCorSelecao(Estado.oddsSelecionadas,oddVal,"odd");
@@ -4070,7 +4070,7 @@ function criarTabela(dados, oddsData, proximosJogos) {
     }
 
     const tooltip=document.createElement("span"); tooltip.className="tooltip";
-    tooltip.innerHTML=`<span class="times">${jogo.team_home} vs ${jogo.team_visit}</span>${mostrarOdds&&oddVal&&oddVal!=="N/A"?`<span class="odd-tooltip">@${oddVal}</span>`:""}${tooltipMercadosExtrasHTML(oddsP)}`;
+    tooltip.innerHTML=`<span class="times">${jogo.team_home} vs ${jogo.team_visit}</span>${mostrarOdds&&oddVal&&oddVal!=="N/A"?`<span class="odd-tooltip">${oddVal}</span>`:""}${tooltipMercadosExtrasHTML(oddsP)}`;
     placar.appendChild(tooltip);
     cel.appendChild(placar);
     processedMatches.add(mk);
