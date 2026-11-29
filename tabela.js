@@ -112,9 +112,9 @@ const CORES_ODD       = ["#F472B6","#FDE68A","#93C5FD","#6EE7B7","#FCA5A1","#C4B
 
 const SVG_ICONS = {
   clock: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>`,
-  ball:  `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>`,
+  ball:  `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="12,7.5 15.8,10.3 14.4,14.7 9.6,14.7 8.2,10.3"/><path d="M12 7.5V2.2M15.8 10.3l5.1-1.6M14.4 14.7l3 4.2M9.6 14.7l-3 4.2M8.2 10.3 3.1 8.7"/></svg>`,
   check: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg>`,
-  chart: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>`,
+  chart: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>`,
   trend: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22,7 13.5,15.5 8.5,10.5 2,17"/><polyline points="16,7 22,7 22,13"/></svg>`,
   reset: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,4 1,10 7,10"/><path d="M3.51,15a9,9,0,1,0,.49-3.63"/></svg>`,
   avg:   `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="14" width="3.5" height="7"/><rect x="10.25" y="8" width="3.5" height="13"/><rect x="17.5" y="4" width="3.5" height="17"/><line x1="2" y1="11" x2="22" y2="11" stroke-dasharray="2.5 2.5"/></svg>`,
@@ -1751,10 +1751,10 @@ function garantirCheckboxQuadrantes() {
     #linhaDadosColuna td.pct-verde    { background-color:rgba(34,197,94,0.16) !important; }
     #linhaDadosColuna td.pct-amarelo  { background-color:rgba(245,197,24,0.14) !important; }
     #linhaDadosColuna td.pct-vermelho { background-color:rgba(239,68,68,0.16) !important; }
-    /* Divisória mais forte a cada 5 colunas (colunas 6, 11, 16...) pra localizar a coluna sem contar */
-    #tabelaResultados tbody td:nth-child(5n+7):not(.quadrant-border),
-    #tabelaResultados thead tr:not(#trQuadrantes) > :nth-child(5n+7):not(.quadrant-border),
-    #tabelaResultados tfoot tr > :nth-child(5n+7):not(.quadrant-border) { border-left:2px solid rgba(255,255,255,0.30) !important; }
+    /* Fundo sutil também na coluna de % do lado direito (mesmas faixas da linha do topo) */
+    #tabelaResultados tbody td.col-combo.pct-verde    { background-color:rgba(34,197,94,0.16) !important; }
+    #tabelaResultados tbody td.col-combo.pct-amarelo  { background-color:rgba(245,197,24,0.14) !important; }
+    #tabelaResultados tbody td.col-combo.pct-vermelho { background-color:rgba(239,68,68,0.16) !important; }
     /* Faixas de cor do % — cor no TEXTO, sem preencher o fundo da célula: 0–29 vermelho / 30–49 amarelo / 50–100 verde */
     .pct-vermelho .valor-principal { color:#ff5c5c; }
     .pct-amarelo  .valor-principal { color:#f5c518; }
