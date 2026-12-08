@@ -1506,11 +1506,16 @@ function garantirCheckboxQuadrantes() {
       box-shadow: 0 0 0 1px color-mix(in srgb, var(--sel-color, #A855F7) 75%, transparent), 0 0 7px color-mix(in srgb, var(--sel-color, #A855F7) 45%, transparent);
     }
     .placar .odd-extra-badge.odd-selecionada {
-      color: var(--sel-color, #A855F7) !important;
+      display: table !important;
+      margin: 2px auto 0 !important;
+      padding: 1px 8px !important;
+      border-radius: 6px !important;
+      font-weight: 800 !important;
       opacity: 1 !important;
-      display: table;
-      margin-left: auto;
-      margin-right: auto;
+      color: var(--sel-color, #A855F7) !important;
+      background: rgba(0,0,0,0.55) !important;
+      box-shadow: 0 0 0 1px var(--sel-color, #A855F7), 0 0 6px var(--sel-color, #A855F7) !important;
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--sel-color, #A855F7) 75%, transparent), 0 0 7px color-mix(in srgb, var(--sel-color, #A855F7) 45%, transparent) !important;
     }
     .time-nome-selecionado {
       background-color: var(--sel-color, #A855F7) !important;
