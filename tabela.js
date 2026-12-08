@@ -332,6 +332,7 @@ function mercadosExtrasAdicionar(mercado) {
 }
 function mercadosExtrasRemover(mercado) {
   Estado.mercadosExtras = Estado.mercadosExtras.filter(m => m.mercado !== mercado);
+  limparOddsExtrasDoMercado(mercado);
   Estado.salvar();
   renderizarPainelMercadosExtras();
   renderizarRapido();
@@ -346,10 +347,22 @@ function mercadosExtrasToggleFlag(mercado, flag) {
     item.destacar = novoValor;
   } else {
     item[flag] = !item[flag];
+    if (flag === "mostrarOdd" && !item.mostrarOdd) limparOddsExtrasDoMercado(mercado);
   }
   Estado.salvar();
   renderizarPainelMercadosExtras();
   renderizarRapido();
+}
+// Odds dos mercados extras são guardadas em Estado.oddsSelecionadas como "mercado|odd"
+function limparOddsExtrasDoMercado(mercado) {
+  Estado.oddsSelecionadas = Estado.oddsSelecionadas.filter(v => !v.startsWith(mercado + "|"));
+}
+function handleOddExtraClick(e) {
+  e.stopPropagation();
+  const key = e.currentTarget.getAttribute("data-odd-key");
+  if (!key) return;
+  Estado.toggleSelecao("oddsSelecionadas", key);
+  aplicarHighlights();
 }
 function corMercadoExtra(mercado) {
   const idx = Estado.mercadosExtras.findIndex(m => m.mercado === mercado);
@@ -433,8 +446,15 @@ function renderizarBadgesMercadosExtras(placarEl, oddsObj) {
     const b = document.createElement("div");
     b.className = "odd-extra-badge";
     b.style.cssText = `font-size:9px;line-height:1;margin-top:1px;padding:1px 2px;border-radius:3px;
-      background:none;color:#ffffff;white-space:nowrap;`;
+      background:none;color:#ffffff;white-space:nowrap;cursor:pointer;`;
     b.textContent = `${LABEL_CURTO_MERCADO[item.mercado] || item.mercado} ${val}`;
+    const key = `${item.mercado}|${String(val).trim()}`;
+    b.setAttribute("data-odd-key", key);
+    b.addEventListener("click", handleOddExtraClick);
+    if (Estado.oddsSelecionadas.includes(key)) {
+      b.style.setProperty("--sel-color", Estado.getCorSelecao(Estado.oddsSelecionadas, key, "odd").bg);
+      b.classList.add("odd-selecionada");
+    }
     placarEl.appendChild(b);
   });
  } catch (e) { console.error("Erro badges mercados extras:", e); }
@@ -1484,6 +1504,13 @@ function garantirCheckboxQuadrantes() {
       background: rgba(0,0,0,0.55) !important;
       box-shadow: 0 0 0 1px var(--sel-color, #A855F7), 0 0 6px var(--sel-color, #A855F7);
       box-shadow: 0 0 0 1px color-mix(in srgb, var(--sel-color, #A855F7) 75%, transparent), 0 0 7px color-mix(in srgb, var(--sel-color, #A855F7) 45%, transparent);
+    }
+    .placar .odd-extra-badge.odd-selecionada {
+      color: var(--sel-color, #A855F7) !important;
+      opacity: 1 !important;
+      display: table;
+      margin-left: auto;
+      margin-right: auto;
     }
     .time-nome-selecionado {
       background-color: var(--sel-color, #A855F7) !important;
@@ -2837,11 +2864,11 @@ function atualizarStatsSelecao(statsMap) {
   const temItems = statsMap && [...statsMap.values()].some(v => (v.green+v.red)>0);
   el.style.display = temItems ? "flex" : "none";
   if (!temItems) return;
-  statsMap.forEach(({green,red,cor,label,tipo}, valor) => {
+  statsMap.forEach(({green,red,cor,label,tipo,mercado}, valor) => {
     const total = green+red; if (total===0) return;
     const row = document.createElement("div"); row.className = "stat-row";
     const dot = document.createElement("span"); dot.className="stat-color-dot"; dot.style.background=cor;
-    const valorDisplay = valor.replace(/^[★✦⊕]ht[★✦⊕]/, "");
+    const valorDisplay = valor.replace(/^[★✦⊕]ht[★✦⊕]/, "").replace(/^.*\|/, "");
     const lbl = document.createElement("span"); lbl.className="stat-label"; lbl.title=valorDisplay; lbl.textContent=`${label}: ${valorDisplay}`;
     const sep0 = document.createElement("span"); sep0.className="stat-sep"; sep0.textContent="·";
     if (tipo==="ft"||tipo==="ht") {
@@ -2856,7 +2883,7 @@ function atualizarStatsSelecao(statsMap) {
       const s2=document.createElement("span"); s2.className="stat-sep"; s2.textContent="/";
       const r=document.createElement("span"); r.className="stat-count-red"; r.textContent=`${red}✘`;
       const p=document.createElement("span");
-      const _t=getThreshold(document.querySelector("#seletorResultado")?.value||"");
+      const _t=getThreshold(mercado||document.querySelector("#seletorResultado")?.value||"");
       p.className=`stat-pct ${pct>=_t?"stat-pct-verde":"stat-pct-branca"}`; p.textContent=`${pct}%`;
       row.append(dot,lbl,sep0,tot,s1,g,s2,r,p);
     }
@@ -2878,8 +2905,14 @@ function atualizarIndicadorSelecao() {
       const cor = paleta[i % paleta.length];
       const tag = document.createElement("span"); tag.className = "sel-tag";
       tag.style.cssText = `background:${cor};border-color:${cor};color:#000;`;
-      const displayVal = val.replace(/^[★✦⊕]ht[★✦⊕]/, "");
-      tag.innerHTML = `<span>${label}: ${displayVal}</span><span class="sel-remove" title="Remover">✕</span>`;
+      let nome = label;
+      let displayVal = val.replace(/^[★✦⊕]ht[★✦⊕]/, "");
+      if (tipo === "odd" && val.includes("|")) {
+        const [mercado, odd] = val.split("|");
+        nome = LABEL_CURTO_MERCADO[mercado] || mercado;
+        displayVal = odd;
+      }
+      tag.innerHTML = `<span>${nome}: ${displayVal}</span><span class="sel-remove" title="Remover">✕</span>`;
       tag.querySelector(".sel-remove").addEventListener("click", () => {
         Estado.toggleSelecao(
           tipo==="ft"?"placarFTSelecionados":tipo==="ht"?"placarHTSelecionados":tipo==="time"?"timesSelecionados":"oddsSelecionadas",
@@ -2897,7 +2930,11 @@ function computeStatsFromDOM() {
   const statsFT   = new Map(Estado.placarFTSelecionados.map(v=>[v,{green:0,red:0,cor:Estado.getCorSelecao(Estado.placarFTSelecionados,v,"ft")?.bg||"#fff",label:"FT",tipo:"ft"}]));
   const statsHT   = new Map(Estado.placarHTSelecionados.map(v=>[v,{green:0,red:0,cor:Estado.getCorSelecao(Estado.placarHTSelecionados,v,"ht")?.bg||"#fff",label:"HT",tipo:"ht"}]));
   const statsTime = new Map(Estado.timesSelecionados.map(v=>[v,{green:0,red:0,cor:Estado.getCorSelecao(Estado.timesSelecionados,v,"time")?.bg||"#fff",label:"Time",tipo:"time"}]));
-  const statsOdd  = new Map(Estado.oddsSelecionadas.map(v=>[v,{green:0,red:0,cor:Estado.getCorSelecao(Estado.oddsSelecionadas,v,"odd")?.bg||"#fff",label:"Odd",tipo:"odd"}]));
+  const statsOdd  = new Map(Estado.oddsSelecionadas.map(v=>{
+    const mercado=v.includes("|")?v.split("|")[0]:null;
+    return [v,{green:0,red:0,cor:Estado.getCorSelecao(Estado.oddsSelecionadas,v,"odd")?.bg||"#fff",label:mercado?(LABEL_CURTO_MERCADO[mercado]||mercado):"Odd",tipo:"odd",mercado}];
+  }));
+  const placarBase=document.querySelector("#seletorTipoPlacar")?.value==="ht"?"data-score-ht":"data-score-ft";
   document.querySelectorAll(".placar").forEach(placarEl=>{
     if (placarEl.classList.contains("placar-futuro")) return;
     const cel=placarEl.closest("td"); if(!cel) return;
@@ -2912,6 +2949,12 @@ function computeStatsFromDOM() {
     for(const v of Estado.placarHTSelecionados) if(ht===v){const s=statsHT.get(v);if(s){acerto?s.green++:s.red++;}break;}
     for(const v of Estado.timesSelecionados)    if(timeSpans.includes(v)){const s=statsTime.get(v);if(s){acerto?s.green++:s.red++;}break;}
     if(mostrarOdds&&oddTxt) for(const v of Estado.oddsSelecionadas) if(oddTxt===v){const s=statsOdd.get(v);if(s){acerto?s.green++:s.red++;}break;}
+    placarEl.querySelectorAll(".odd-extra-badge").forEach(b=>{
+      const s=statsOdd.get(b.getAttribute("data-odd-key")); if(!s) return;
+      const [rA,rB]=(placarEl.getAttribute(placarBase)||"").split(" x ").map(n=>parseInt(n)||0);
+      const [htA,htB]=ht.split(" x ").map(n=>parseInt(n)||0);
+      verificarAcerto(s.mercado,rA,rB||0,htA,htB||0)?s.green++:s.red++;
+    });
   });
   const unif=new Map();
   statsFT.forEach((v,k)=>unif.set(k,v));
@@ -2932,6 +2975,11 @@ function aplicarHighlights() {
     placar.querySelectorAll(".time-nome-selecionado").forEach(e=>{e.classList.remove("time-nome-selecionado");e.style.removeProperty("--sel-color");});
     const oddEl=placar.querySelector(".odds,.placar-futuro-odd");
     if(oddEl){oddEl.classList.remove("odd-selecionada");oddEl.style.removeProperty("--sel-color");}
+    placar.querySelectorAll(".odd-extra-badge").forEach(b=>{
+      const cor=Estado.getCorSelecao(Estado.oddsSelecionadas,b.getAttribute("data-odd-key"),"odd");
+      b.classList.toggle("odd-selecionada",!!cor);
+      if(cor) b.style.setProperty("--sel-color",cor.bg); else b.style.removeProperty("--sel-color");
+    });
     for(const val of Estado.placarFTSelecionados) {
       if(ft===val) {
         const cor=Estado.getCorSelecao(Estado.placarFTSelecionados,val,"ft");
@@ -4987,7 +5035,9 @@ if(_mht){
 if(_mo){
   _mo.addEventListener("change",()=>{
     if(_mo.value!=="sim"){
-      Estado.limparSelecoes(["oddsSelecionadas"]);
+      Estado.oddsSelecionadas = Estado.oddsSelecionadas.filter(v => v.includes("|"));
+      Estado.salvar();
+      atualizarIndicadorSelecao();
     }
     renderizarRapido();
   });
