@@ -357,6 +357,20 @@ function mercadosExtrasToggleFlag(mercado, flag) {
 function limparOddsExtrasDoMercado(mercado) {
   Estado.oddsSelecionadas = Estado.oddsSelecionadas.filter(v => !v.startsWith(mercado + "|"));
 }
+// Estilo da pílula direto no elemento (!important), pra nenhum CSS da página anular
+function pintarOddExtra(b, cor) {
+  if (!b.dataset.estiloBase) b.dataset.estiloBase = b.style.cssText;
+  b.style.cssText = b.dataset.estiloBase;
+  b.classList.toggle("odd-selecionada", !!cor);
+  if (!cor) return;
+  const c = cor.bg;
+  const estilo = {
+    display: "table", margin: "2px auto 0", padding: "1px 8px", "border-radius": "6px",
+    "font-weight": "800", opacity: "1", color: c, background: "rgba(0,0,0,0.55)",
+    "box-shadow": `0 0 0 1px ${c}bf, 0 0 7px ${c}73`, "text-shadow": "none",
+  };
+  Object.entries(estilo).forEach(([prop, v]) => b.style.setProperty(prop, v, "important"));
+}
 function handleOddExtraClick(e) {
   e.stopPropagation();
   const key = e.currentTarget.getAttribute("data-odd-key");
@@ -451,10 +465,7 @@ function renderizarBadgesMercadosExtras(placarEl, oddsObj) {
     const key = `${item.mercado}|${String(val).trim()}`;
     b.setAttribute("data-odd-key", key);
     b.addEventListener("click", handleOddExtraClick);
-    if (Estado.oddsSelecionadas.includes(key)) {
-      b.style.setProperty("--sel-color", Estado.getCorSelecao(Estado.oddsSelecionadas, key, "odd").bg);
-      b.classList.add("odd-selecionada");
-    }
+    pintarOddExtra(b, Estado.getCorSelecao(Estado.oddsSelecionadas, key, "odd"));
     placarEl.appendChild(b);
   });
  } catch (e) { console.error("Erro badges mercados extras:", e); }
@@ -1504,18 +1515,6 @@ function garantirCheckboxQuadrantes() {
       background: rgba(0,0,0,0.55) !important;
       box-shadow: 0 0 0 1px var(--sel-color, #A855F7), 0 0 6px var(--sel-color, #A855F7);
       box-shadow: 0 0 0 1px color-mix(in srgb, var(--sel-color, #A855F7) 75%, transparent), 0 0 7px color-mix(in srgb, var(--sel-color, #A855F7) 45%, transparent);
-    }
-    .placar .odd-extra-badge.odd-selecionada {
-      display: table !important;
-      margin: 2px auto 0 !important;
-      padding: 1px 8px !important;
-      border-radius: 6px !important;
-      font-weight: 800 !important;
-      opacity: 1 !important;
-      color: var(--sel-color, #A855F7) !important;
-      background: rgba(0,0,0,0.55) !important;
-      box-shadow: 0 0 0 1px var(--sel-color, #A855F7), 0 0 6px var(--sel-color, #A855F7) !important;
-      box-shadow: 0 0 0 1px color-mix(in srgb, var(--sel-color, #A855F7) 75%, transparent), 0 0 7px color-mix(in srgb, var(--sel-color, #A855F7) 45%, transparent) !important;
     }
     .time-nome-selecionado {
       background-color: var(--sel-color, #A855F7) !important;
@@ -2982,8 +2981,7 @@ function aplicarHighlights() {
     if(oddEl){oddEl.classList.remove("odd-selecionada");oddEl.style.removeProperty("--sel-color");}
     placar.querySelectorAll(".odd-extra-badge").forEach(b=>{
       const cor=Estado.getCorSelecao(Estado.oddsSelecionadas,b.getAttribute("data-odd-key"),"odd");
-      b.classList.toggle("odd-selecionada",!!cor);
-      if(cor) b.style.setProperty("--sel-color",cor.bg); else b.style.removeProperty("--sel-color");
+      pintarOddExtra(b,cor);
     });
     for(const val of Estado.placarFTSelecionados) {
       if(ft===val) {
