@@ -365,9 +365,9 @@ function pintarOddExtra(b, cor) {
   if (!cor) return;
   const c = cor.bg;
   const estilo = {
-    display: "table", margin: "2px auto 0", padding: "1px 8px", "border-radius": "6px",
+    display: "table", margin: "2px auto 0", padding: "3px 8px", "border-radius": "8px", border: "none",
     "font-weight": "800", opacity: "1", color: c, background: "rgba(0,0,0,0.55)",
-    "box-shadow": `0 0 0 1px ${c}bf, 0 0 7px ${c}73`, "text-shadow": "none",
+    "box-shadow": "none",
   };
   Object.entries(estilo).forEach(([prop, v]) => b.style.setProperty(prop, v, "important"));
 }
